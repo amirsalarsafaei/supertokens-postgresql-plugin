@@ -508,26 +508,27 @@ public class PasswordlessQueries {
         });
     }
 
-    public static void deleteUser_Transaction(Connection sqlCon, Start start, AppIdentifier appIdentifier,
-                                              String userId, boolean deleteUserIdMappingToo)
+    public static void deleteUser_Transaction(Connection sqlCon, Start start, TenantIdentifier tenantIdentifier,
+                                               String userId, boolean deleteUserIdMappingToo)
             throws StorageQueryException, SQLException {
-        UserInfoWithTenantId[] userInfos = getUserInfosWithTenant_Transaction(start, sqlCon, appIdentifier, userId);
+        UserInfoWithTenantId[] userInfos = getUserInfosWithTenant_Transaction(start, sqlCon, tenantIdentifier.toAppIdentifier(), userId);
 
         if (deleteUserIdMappingToo) {
             String QUERY = "DELETE FROM " + getConfig(start).getAppIdToUserIdTable()
                     + " WHERE app_id = ? AND user_id = ?";
 
             update(sqlCon, QUERY, pst -> {
-                pst.setString(1, appIdentifier.getAppId());
+                pst.setString(1, tenantIdentifier.getAppId());
                 pst.setString(2, userId);
             });
         } else {
             {
                 String QUERY = "DELETE FROM " + getConfig(start).getUsersTable()
-                        + " WHERE app_id = ? AND user_id = ?";
+                        + " WHERE app_id = ? AND tenant_id = ? AND user_id = ?";
                 update(sqlCon, QUERY, pst -> {
-                    pst.setString(1, appIdentifier.getAppId());
-                    pst.setString(2, userId);
+                    pst.setString(1, tenantIdentifier.getAppId());
+                    pst.setString(2, tenantIdentifier.getTenantId());
+                    pst.setString(3, userId);
                 });
             }
 
@@ -535,7 +536,7 @@ public class PasswordlessQueries {
                 String QUERY = "DELETE FROM " + getConfig(start).getPasswordlessUsersTable()
                         + " WHERE app_id = ? AND user_id = ?";
                 update(sqlCon, QUERY, pst -> {
-                    pst.setString(1, appIdentifier.getAppId());
+                    pst.setString(1, tenantIdentifier.getAppId());
                     pst.setString(2, userId);
                 });
             }
@@ -545,31 +546,32 @@ public class PasswordlessQueries {
             if (userInfo.email != null) {
                 deleteDevicesByEmail_Transaction(start, sqlCon,
                         new TenantIdentifier(
-                                appIdentifier.getConnectionUriDomain(), appIdentifier.getAppId(),
+                                tenantIdentifier.getConnectionUriDomain(), tenantIdentifier.getAppId(),
                                 userInfo.tenantId),
                         userInfo.email);
             }
             if (userInfo.phoneNumber != null) {
                 deleteDevicesByPhoneNumber_Transaction(start, sqlCon,
                         new TenantIdentifier(
-                                appIdentifier.getConnectionUriDomain(), appIdentifier.getAppId(),
+                                tenantIdentifier.getConnectionUriDomain(), tenantIdentifier.getAppId(),
                                 userInfo.tenantId),
                         userInfo.phoneNumber);
             }
         }
     }
 
-    public static int updateUserEmail_Transaction(Start start, Connection con, AppIdentifier appIdentifier,
-                                                  String userId, String email)
+    public static int updateUserEmail_Transaction(Start start, Connection con, TenantIdentifier tenantIdentifier,
+                                                   String userId, String email)
             throws SQLException, StorageQueryException {
         {
             String QUERY = "UPDATE " + Config.getConfig(start).getPasswordlessUserToTenantTable()
-                    + " SET email = ? WHERE app_id = ? AND user_id = ?";
+                    + " SET email = ? WHERE app_id = ? AND tenant_id = ? AND user_id = ?";
 
             update(con, QUERY, pst -> {
                 pst.setString(1, email);
-                pst.setString(2, appIdentifier.getAppId());
-                pst.setString(3, userId);
+                pst.setString(2, tenantIdentifier.getAppId());
+                pst.setString(3, tenantIdentifier.getTenantId());
+                pst.setString(4, userId);
             });
         }
         {
@@ -578,23 +580,24 @@ public class PasswordlessQueries {
 
             return update(con, QUERY, pst -> {
                 pst.setString(1, email);
-                pst.setString(2, appIdentifier.getAppId());
+                pst.setString(2, tenantIdentifier.getAppId());
                 pst.setString(3, userId);
             });
         }
     }
 
-    public static int updateUserPhoneNumber_Transaction(Start start, Connection con, AppIdentifier appIdentifier,
-                                                        String userId, String phoneNumber)
+    public static int updateUserPhoneNumber_Transaction(Start start, Connection con, TenantIdentifier tenantIdentifier,
+                                                         String userId, String phoneNumber)
             throws SQLException, StorageQueryException {
         {
             String QUERY = "UPDATE " + Config.getConfig(start).getPasswordlessUserToTenantTable()
-                    + " SET phone_number = ? WHERE app_id = ? AND user_id = ?";
+                    + " SET phone_number = ? WHERE app_id = ? AND tenant_id = ? AND user_id = ?";
 
             update(con, QUERY, pst -> {
                 pst.setString(1, phoneNumber);
-                pst.setString(2, appIdentifier.getAppId());
-                pst.setString(3, userId);
+                pst.setString(2, tenantIdentifier.getAppId());
+                pst.setString(3, tenantIdentifier.getTenantId());
+                pst.setString(4, userId);
             });
         }
         {
@@ -603,7 +606,7 @@ public class PasswordlessQueries {
 
             return update(con, QUERY, pst -> {
                 pst.setString(1, phoneNumber);
-                pst.setString(2, appIdentifier.getAppId());
+                pst.setString(2, tenantIdentifier.getAppId());
                 pst.setString(3, userId);
             });
         }

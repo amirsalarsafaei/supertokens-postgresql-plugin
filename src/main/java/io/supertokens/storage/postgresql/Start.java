@@ -1987,12 +1987,12 @@ public class Start
     }
 
     @Override
-    public void updateUserEmail_Transaction(AppIdentifier appIdentifier, TransactionConnection con, String userId,
+    public void updatePasswordlessUserEmail_Transaction(TenantIdentifier tenantIdentifier, TransactionConnection con, String userId,
                                             String email)
             throws StorageQueryException, UnknownUserIdException, DuplicateEmailException {
         Connection sqlCon = (Connection) con.getConnection();
         try {
-            int updated_rows = PasswordlessQueries.updateUserEmail_Transaction(this, sqlCon, appIdentifier, userId,
+            int updated_rows = PasswordlessQueries.updateUserEmail_Transaction(this, sqlCon, tenantIdentifier, userId,
                     email);
             if (updated_rows != 1) {
                 throw new UnknownUserIdException();
@@ -2012,12 +2012,12 @@ public class Start
     }
 
     @Override
-    public void updateUserPhoneNumber_Transaction(AppIdentifier appIdentifier, TransactionConnection
+    public void updateUserPhoneNumber_Transaction(TenantIdentifier tenantIdentifier, TransactionConnection
             con, String userId, String phoneNumber)
             throws StorageQueryException, UnknownUserIdException, DuplicatePhoneNumberException {
         Connection sqlCon = (Connection) con.getConnection();
         try {
-            int updated_rows = PasswordlessQueries.updateUserPhoneNumber_Transaction(this, sqlCon, appIdentifier,
+            int updated_rows = PasswordlessQueries.updateUserPhoneNumber_Transaction(this, sqlCon, tenantIdentifier,
                     userId,
                     phoneNumber);
 
@@ -2164,12 +2164,12 @@ public class Start
     }
 
     @Override
-    public void deletePasswordlessUser_Transaction(TransactionConnection con, AppIdentifier appIdentifier,
+    public void deletePasswordlessUser_Transaction(TransactionConnection con, TenantIdentifier tenantIdentifier,
                                                    String userId, boolean deleteUserIdMappingToo) throws
             StorageQueryException {
         try {
             Connection sqlCon = (Connection) con.getConnection();
-            PasswordlessQueries.deleteUser_Transaction(sqlCon, this, appIdentifier, userId, deleteUserIdMappingToo);
+            PasswordlessQueries.deleteUser_Transaction(sqlCon, this, tenantIdentifier, userId, deleteUserIdMappingToo);
         } catch (SQLException e) {
             throw new StorageQueryException(e);
         }
